@@ -25,6 +25,7 @@ jobs:
         else
           list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n'| jq -R . | jq -s -c .)
         fi
+        echo "Running tests for: $list"
         echo "list=$list" >> $GITHUB_OUTPUT
       shell: bash
     outputs:
