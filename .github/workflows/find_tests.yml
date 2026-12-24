@@ -14,12 +14,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # Needed to access base branch
     - name: get bundle list
       id: get-bundle-list
       run: |
-        cd models
-        # TODO: run_regular_test_cpu.sh originally excluded maisi_ct_generative, is this needed still?
-        echo "list=$(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n'| jq -R . | jq -s -c .)" >> $GITHUB_OUTPUT
+        if [ "${{ github.event_name }}" == "pull_request" ]; then
+          # For PR: get dirs with changes compared to base branch
+          list=$(git diff --name-only origin/${{ github.base_ref }} HEAD | grep models/ | cut -d'/' -f2 | sort -u | jq -R . | jq -s -c .)
+        else
+          list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n'| jq -R . | jq -s -c .)
+        fi
+        echo "list=$list" >> $GITHUB_OUTPUT
       shell: bash
     outputs:
       list: ${{ steps.get-bundle-list.outputs.list }}
