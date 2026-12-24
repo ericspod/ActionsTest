@@ -19,7 +19,7 @@ jobs:
       run: |
         cd models
         # TODO: run_regular_test_cpu.sh originally excluded maisi_ct_generative, is this needed still?
-        echo "list=$(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n')" >> $GITHUB_OUTPUT
+        echo "list=$(find . -mindepth 1 -maxdepth 1 -type d -printf '%f\n'| jq -R . | jq -s -c .)" >> $GITHUB_OUTPUT
       shell: bash
     outputs:
       list: ${{ steps.get-bundle-list.outputs.list }}
