@@ -20,13 +20,16 @@ jobs:
       id: get-bundle-list
       run: |
         if [ "${{ github.event_name }}" == "pull_request" ]; then
-          # For PR: get dirs with changes compared to base branch
-          list=$(git diff --name-only origin/${{ github.base_ref }} HEAD | grep models/ | cut -d'/' -f2 | sort -u | jq -R . | jq -s -c .)
+          # For PR: get dirs with changes compared to base branch but ignoring .md files, .rst files, notebooks, and LICENSE
+          excludes='(^|/)(LICENSE|[^/]+\.(md|rst|ipynb))$'
+          # find every file that's different in the PR, remove excludes, cut directory away, and keep sorted unique names
+          list=$(git diff --name-only origin/${{ github.base_ref }} HEAD -- models | \
+            (egrep -v "$excludes" || true) | cut -d'/' -f2 | sort -u)
         else
-          list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | jq -R . | jq -s -c .)
+          list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
         fi
         echo "Running tests for: $list"
-        echo "list=$list" >> $GITHUB_OUTPUT
+        echo "list=$(echo -n $list | jq -R . | jq -s -c .)" >> $GITHUB_OUTPUT
       shell: bash
     outputs:
       list: ${{ steps.get-bundle-list.outputs.list }}
