@@ -20,8 +20,9 @@ jobs:
       id: get-bundle-list
       run: |
         if [ "${{ github.event_name }}" == "pull_request" ]; then
-          # For PR: get dirs with changes compared to base branch
-          list=$(git diff --name-only origin/${{ github.base_ref }} HEAD | grep models/ | cut -d'/' -f2 | sort -u | jq -R . | jq -s -c .)
+          # For PR: get dirs with changes compared to base branch but ignoring .md files, .rst files, notebooks, and LICENSE
+          excludes='(^|/)(LICENSE|[^/]+\.(md|rst|ipynb))$'
+          list=$(git diff --name-only origin/${{ github.base_ref }} HEAD -- models | egrep -v "$excludes" | cut -d'/' -f2 | sort -u | jq -R . | jq -s -c .)
         else
           list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | jq -R . | jq -s -c .)
         fi
