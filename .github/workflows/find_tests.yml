@@ -23,7 +23,7 @@ jobs:
           # For PR: get dirs with changes compared to base branch but ignoring .md files, .rst files, notebooks, and LICENSE
           excludes='(^|/)(LICENSE|[^/]+\.(md|rst|ipynb))$'
           git diff --name-only origin/${{ github.base_ref }} HEAD -- models
-          git diff --name-only origin/${{ github.base_ref }} HEAD -- models | grep -E -v "$excludes" 
+          git diff --name-only origin/${{ github.base_ref }} HEAD -- models | grep -E -v "$excludes"
           git diff --name-only origin/${{ github.base_ref }} HEAD -- models | egrep -v "$excludes" | cut -d'/' -f2 | sort -u
           list=$(git diff --name-only origin/${{ github.base_ref }} HEAD -- models | egrep -v "$excludes" | cut -d'/' -f2 | sort -u | jq -R . | jq -s -c .)
         else
