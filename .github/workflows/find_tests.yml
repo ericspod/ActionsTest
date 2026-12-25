@@ -29,7 +29,7 @@ jobs:
           list=$(find models -mindepth 1 -maxdepth 1 -type d -printf '%f\n')
         fi
         echo "Running tests for: $list"
-        echo "list=$(jq -R . <<< $list | jq -s -c .)" >> $GITHUB_OUTPUT
+        echo "list=$(echo -n $list | jq -R . | jq -s -c .)" >> $GITHUB_OUTPUT
       shell: bash
     outputs:
       list: ${{ steps.get-bundle-list.outputs.list }}
